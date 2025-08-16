@@ -1,0 +1,47 @@
+# MyExpress 截图服务 systemd 配置文件
+# 将此文件复制到 /etc/systemd/system/myexpress.service
+# 然后执行: sudo systemctl daemon-reload && sudo systemctl enable myexpress
+
+[Unit]
+Description=MyExpress Screenshot Service
+Documentation=https://github.com/your-username/MyExpress
+After=network.target
+Wants=network.target
+
+[Service]
+Type=forking
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/qinzhuan/express
+Environment=NODE_ENV=production
+Environment=PORT=3000
+
+# PM2 命令
+ExecStart=/usr/bin/pm2 start ecosystem.config.js --env production
+ExecReload=/usr/bin/pm2 reload ecosystem.config.js --env production
+ExecStop=/usr/bin/pm2 stop ecosystem.config.js
+
+# 进程管理
+Restart=on-failure
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=30
+
+# 安全配置
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/home/qinzhuan/express /var/log/myexpress
+
+# 资源限制
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# 标准输出和错误
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=myexpress
+
+[Install]
+WantedBy=multi-user.target
